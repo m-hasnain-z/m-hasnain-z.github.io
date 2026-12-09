@@ -15,6 +15,25 @@
     toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 4200);
   }
 
+  /* ---------- Theme (dark / light) ---------- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeToggle');
+  function currentTheme() { return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'; }
+  function applyTheme(t, save) {
+    root.setAttribute('data-theme', t);
+    if (save) { try { localStorage.setItem('theme', t); } catch (e) {} }
+    var label = t === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#f3f6fc' : '#050912');
+    document.dispatchEvent(new Event('themechange'));
+  }
+  applyTheme(currentTheme(), false);
+  themeBtn.addEventListener('click', function () {
+    applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+  });
+
   /* ---------- Mobile navigation ---------- */
   var navToggle = document.getElementById('navToggle');
   var navLinks = document.getElementById('navLinks');
@@ -105,6 +124,14 @@
     var ctx = canvas.getContext('2d');
     var w, h, dpr, pts = [], raf = null;
     var LINK = 130;
+    var pc = { line: '74,163,255', dot: '120,185,255', a: 0.16 };
+    function readColors() {
+      var s = getComputedStyle(document.documentElement);
+      pc.line = s.getPropertyValue('--p-line').trim() || pc.line;
+      pc.dot = s.getPropertyValue('--p-dot').trim() || pc.dot;
+      pc.a = parseFloat(s.getPropertyValue('--p-a')) || pc.a;
+    }
+    readColors();
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -129,17 +156,18 @@
         for (var j = i + 1; j < pts.length; j++) {
           var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = Math.sqrt(dx * dx + dy * dy);
           if (d < LINK) {
-            ctx.strokeStyle = 'rgba(74,163,255,' + (0.16 * (1 - d / LINK)) + ')';
+            ctx.strokeStyle = 'rgba(' + pc.line + ',' + (pc.a * (1 - d / LINK)) + ')';
             ctx.lineWidth = 1;
             ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
           }
         }
-        ctx.fillStyle = 'rgba(120,185,255,0.55)';
+        ctx.fillStyle = 'rgba(' + pc.dot + ',0.55)';
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       }
       if (!reduceMotion) raf = requestAnimationFrame(draw);
     }
     resize(); draw();
+    document.addEventListener('themechange', function () { readColors(); if (reduceMotion) draw(); });
     var t;
     window.addEventListener('resize', function () {
       clearTimeout(t);

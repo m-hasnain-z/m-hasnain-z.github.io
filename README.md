@@ -90,4 +90,4 @@ Copy the "AI-Integrated Intelligent Firewall" card in the Projects section, then
 
 ### Change colors
 
-Edit the variables at the top of `css/style.css`: `--blue` (headings), `--grey` (body text), `--bronze` (accents).
+Edit the variables at the top of `css/style.css`: `--blue` (headings), `--grey` (body text), `--bronze` (accents). The dark palette is in `:root`, and the light palette is in `:root[data-theme="light"]` just below it. The sun/moon button in the top-right of the nav switches between them and remembers the visitor's choice.
