@@ -67,7 +67,6 @@ Everything marked as a placeholder on the site is meant to be edited in `index.h
 
 | Placeholder | Where | What to do |
 |---|---|---|
-| University name | Education card | Replace the bronze dashed text |
 | LinkedIn link | Contact section | Replace `href="#contact"` with your profile URL and remove `link--placeholder` and `data-placeholder` |
 | Email | Contact section | Same as LinkedIn, using `mailto:you@example.com` |
 | CV | "Download CV" button | Put your PDF in `assets/` and set `data-cv="assets/Your-CV.pdf"` on the button |
